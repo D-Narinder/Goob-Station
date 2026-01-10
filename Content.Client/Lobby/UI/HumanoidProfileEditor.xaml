@@ -166,6 +166,23 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                                     <Button Name="BarkVoicePlayButton" Text="{Loc 'humanoid-profile-editor-voice-play'}" MaxWidth="80" />
                                 </BoxContainer>
                                 <!-- Corvax-Frontier-Barks-End -->
+
+                                <!-- Pirate - TTS Start -->
+                                <BoxContainer HorizontalExpand="True" Name="PirateTtsContainer">
+                                    <Label Text="{Loc 'humanoid-profile-editor-tts-label'}" />
+                                    <Control HorizontalExpand="True"/>
+                                    <OptionButton Name="PirateTtsVoiceButton" HorizontalAlignment="Right" />
+                                    <Button Name="PirateTtsPreviewButton" Text="{Loc 'humanoid-profile-editor-tts-preview'}" MaxWidth="80" />
+                                </BoxContainer>
+                                <BoxContainer HorizontalExpand="True">
+                                    <Label Text="{Loc 'humanoid-profile-editor-tts-rate'}" MinWidth="110" />
+                                    <Slider Name="PirateTtsRateSlider" MinValue="0" MaxValue="45" Value="0" HorizontalExpand="True" Margin="5 0 5 0" />
+                                </BoxContainer>
+                                <BoxContainer HorizontalExpand="True">
+                                    <Label Text="{Loc 'humanoid-profile-editor-tts-pitch'}" MinWidth="110" />
+                                    <Slider Name="PirateTtsPitchSlider" MinValue="-50" MaxValue="50" Value="0" HorizontalExpand="True" Margin="5 0 5 0" />
+                                </BoxContainer>
+                                <!-- Pirate - TTS End -->
                             </BoxContainer>
                             <!-- Skin -->
                             <BoxContainer Margin="10" HorizontalExpand="True" Orientation="Vertical">

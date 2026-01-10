@@ -46,6 +46,7 @@ using Content.Shared.Inventory;
 using Content.Shared.Preferences;
 using Content.Shared._EinsteinEngines.HeightAdjust;
 using Content.Goobstation.Common.Barks; // Goob Station - Barks
+using Content.Shared._Pirate.TTS; // Pirate - TTS
 using Robust.Shared;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects.Components.Localization;
@@ -576,6 +577,14 @@ public abstract class SharedHumanoidAppearanceSystem : EntitySystem
 
         EnsureDefaultMarkings(uid, humanoid);
         SetBarkVoice(uid, profile.BarkVoice, humanoid); // Goob Station - Barks
+
+        // Pirate - TTS start
+        EnsureComp<PirateTtsComponent>(uid, out var tts);
+        tts.VoiceId = profile.TtsVoiceId;
+        tts.RatePct = profile.TtsRatePct;
+        tts.PitchHz = profile.TtsPitchHz;
+        Dirty(uid, tts);
+        // Pirate - TTS end
 
         humanoid.Gender = profile.Gender;
         if (TryComp<GrammarComponent>(uid, out var grammar))

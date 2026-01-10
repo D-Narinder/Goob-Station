@@ -654,6 +654,11 @@ namespace Content.Server.Database
         public float Height { get; set; } = 1f; // Goobstation: port EE height/width sliders
         public float Width { get; set; } = 1f; // Goobstation: port EE height/width sliders
         public string BarkVoice { get; set; } = null!; // Goob Station - Barks
+
+        public string TtsVoice { get; set; } = string.Empty; // Pirate - TTS
+        public int TtsRate { get; set; } = 0; // Pirate - TTS
+        public int TtsPitch { get; set; } = 0; // Pirate - TTS
+
         [Column(TypeName = "jsonb")] public JsonDocument? Markings { get; set; } = null!;
         public string HairName { get; set; } = null!;
         public string HairColor { get; set; } = null!;

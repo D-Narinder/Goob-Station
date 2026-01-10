@@ -401,6 +401,10 @@ namespace Content.Client.Lobby.UI
 
             #endregion
 
+            // Pirate - TTS start
+            InitializePirateTts();
+            // Pirate - TTS end
+
             RefreshSpecies();
 
             SpeciesButton.OnItemSelected += args =>
@@ -1226,6 +1230,7 @@ namespace Content.Client.Lobby.UI
             UpdateSaveButton();
             UpdateMarkings();
             UpdateBarkVoice(); // Goob Station - Barks
+            UpdatePirateTts(); // Pirate - TTS
             UpdateHairPickers();
             UpdateCMarkingsHair();
             UpdateCMarkingsFacialHair();
@@ -1716,6 +1721,7 @@ namespace Content.Client.Lobby.UI
             }
 
             UpdateGenderControls();
+            UpdatePirateTts(); // Pirate - TTS
             Markings.SetSex(newSex);
             ReloadPreview();
         }

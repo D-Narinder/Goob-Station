@@ -1,0 +1,20 @@
+- type: pirateTtsVoice
+  id: PirateTtsPolina
+  name: pirate-tts-voice-polina
+  edgeVoice: uk-UA-PolinaNeural
+  sex: Female
+  roundStart: true
+
+- type: pirateTtsVoice
+  id: PirateTtsOstap
+  name: pirate-tts-voice-ostap
+  edgeVoice: uk-UA-OstapNeural
+  sex: Male
+  roundStart: true
+
+- type: pirateTtsVoice
+  id: PirateTtsJenny
+  name: pirate-tts-voice-jenny
+  edgeVoice: en-US-JennyNeural
+  sex: Female
+  roundStart: true

@@ -1025,6 +1025,19 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("TEXT")
                         .HasColumnName("species");
 
+                    b.Property<int>("TtsPitch")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("tts_pitch");
+
+                    b.Property<int>("TtsRate")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("tts_rate");
+
+                    b.Property<string>("TtsVoice")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("tts_voice");
+
                     b.Property<float>("Width")
                         .HasColumnType("REAL")
                         .HasColumnName("width");

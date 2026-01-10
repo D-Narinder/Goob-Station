@@ -61,6 +61,7 @@ using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Roles;
 using Content.Goobstation.Common.Barks; // Goob Station - Barks
+using Content.Shared._Pirate.TTS; // Pirate - TTS
 using Content.Shared.Traits;
 using Robust.Shared.Collections;
 using Robust.Shared.Configuration;
@@ -132,6 +133,17 @@ namespace Content.Shared.Preferences
 
         [DataField] // Goob Station - Barks
         public ProtoId<BarkPrototype> BarkVoice { get; set; } = SharedHumanoidAppearanceSystem.DefaultBarkVoice; // Goob Station - Barks
+
+        // Pirate - TTS start
+        [DataField]
+        public ProtoId<PirateTtsVoicePrototype>? TtsVoiceId { get; set; } = null;
+
+        [DataField]
+        public int TtsRatePct { get; set; } = 0;
+
+        [DataField]
+        public int TtsPitchHz { get; set; } = 0;
+        // Pirate - TTS end
 
         [DataField]
         public int Age { get; set; } = 18;
@@ -225,7 +237,10 @@ namespace Content.Shared.Preferences
             HashSet<ProtoId<AntagPrototype>> antagPreferences,
             HashSet<ProtoId<TraitPrototype>> traitPreferences,
             Dictionary<string, RoleLoadout> loadouts,
-            ProtoId<BarkPrototype> barkVoice) // Goob Station - Barks
+            ProtoId<BarkPrototype> barkVoice, // Goob Station - Barks
+            ProtoId<PirateTtsVoicePrototype>? ttsVoiceId, // Pirate - TTS
+            int ttsRatePct, // Pirate - TTS
+            int ttsPitchHz) // Pirate - TTS
         {
             Name = name;
             FlavorText = flavortext;
@@ -247,6 +262,9 @@ namespace Content.Shared.Preferences
             _traitPreferences = traitPreferences;
             _loadouts = loadouts;
             BarkVoice = barkVoice; // Goob Station - Barks
+            TtsVoiceId = ttsVoiceId; // Pirate - TTS
+            TtsRatePct = ttsRatePct; // Pirate - TTS
+            TtsPitchHz = ttsPitchHz; // Pirate - TTS
 
             var hasHighPrority = false;
             foreach (var (key, value) in _jobPriorities)
@@ -284,7 +302,10 @@ namespace Content.Shared.Preferences
                 new HashSet<ProtoId<AntagPrototype>>(other.AntagPreferences),
                 new HashSet<ProtoId<TraitPrototype>>(other.TraitPreferences),
                 new Dictionary<string, RoleLoadout>(other.Loadouts),
-                other.BarkVoice) // Goob Station - Barks
+                other.BarkVoice, // Goob Station - Barks
+                other.TtsVoiceId, // Pirate - TTS
+                other.TtsRatePct, // Pirate - TTS
+                other.TtsPitchHz) // Pirate - TTS
         {
         }
 
@@ -461,6 +482,23 @@ namespace Content.Shared.Preferences
             return new(this) { BarkVoice = barkVoice };
         }
         // Goob Station - Barks End
+
+        // Pirate - TTS Start
+        public HumanoidCharacterProfile WithTtsVoice(ProtoId<PirateTtsVoicePrototype>? voiceId)
+        {
+            return new(this) { TtsVoiceId = voiceId };
+        }
+
+        public HumanoidCharacterProfile WithTtsRatePct(int ratePct)
+        {
+            return new(this) { TtsRatePct = ratePct };
+        }
+
+        public HumanoidCharacterProfile WithTtsPitchHz(int pitchHz)
+        {
+            return new(this) { TtsPitchHz = pitchHz };
+        }
+        // Pirate - TTS End
 
         public HumanoidCharacterProfile WithJobPriorities(IEnumerable<KeyValuePair<ProtoId<JobPrototype>, JobPriority>> jobPriorities)
         {
@@ -642,6 +680,9 @@ namespace Content.Shared.Preferences
             if (Height != other.Height) return false; // Goobstation: port EE height/width sliders
             if (Width != other.Width) return false; // Goobstation: port EE height/width sliders
             if (BarkVoice != other.BarkVoice) return false; // Goob Station - Barks
+            if (TtsVoiceId != other.TtsVoiceId) return false; // Pirate - TTS
+            if (TtsRatePct != other.TtsRatePct) return false; // Pirate - TTS
+            if (TtsPitchHz != other.TtsPitchHz) return false; // Pirate - TTS
             if (Nationality != other.Nationality) return false; // Pirate - port EE contractors
             if (Employer != other.Employer) return false; // Pirate - port EE contractors
             if (Lifepath != other.Lifepath) return false; // Pirate - port EE contractors
@@ -679,6 +720,22 @@ namespace Content.Shared.Preferences
                 sex = speciesPrototype.Sexes[0];
 
             var age = Math.Clamp(Age, speciesPrototype.MinAge, speciesPrototype.MaxAge);
+
+            // Pirate - TTS start
+            var ttsRatePct = Math.Clamp(TtsRatePct, 0, 45);
+            var ttsPitchHz = Math.Clamp(TtsPitchHz, -50, 50);
+
+            ProtoId<PirateTtsVoicePrototype>? ttsVoiceId = null;
+            if (TtsVoiceId != null && prototypeManager.TryIndex(TtsVoiceId.Value, out PirateTtsVoicePrototype? ttsVoice))
+            {
+                if (!ttsVoice.RoundStart)
+                    ttsVoiceId = null;
+                else if (ttsVoice.Sex != null && ttsVoice.Sex != sex)
+                    ttsVoiceId = null;
+                else
+                    ttsVoiceId = TtsVoiceId;
+            }
+            // Pirate - TTS end
 
             var gender = Gender switch
             {
@@ -826,6 +883,9 @@ namespace Content.Shared.Preferences
             Name = name;
             FlavorText = flavortext;
             Age = age;
+            TtsVoiceId = ttsVoiceId; // Pirate - TTS
+            TtsRatePct = ttsRatePct; // Pirate - TTS
+            TtsPitchHz = ttsPitchHz; // Pirate - TTS
             Nationality = nationality; // Pirate - port EE contractors
             Employer = employer; // Pirate - port EE contractors
             Lifepath = lifepath; // Pirate - port EE contractors
@@ -951,6 +1011,9 @@ namespace Content.Shared.Preferences
             hashCode.Add((int) Gender);
             hashCode.Add(Appearance);
             hashCode.Add(BarkVoice); // Goob Station - Barks
+            hashCode.Add(TtsVoiceId); // Pirate - TTS
+            hashCode.Add(TtsRatePct); // Pirate - TTS
+            hashCode.Add(TtsPitchHz); // Pirate - TTS
             hashCode.Add((int) SpawnPriority);
             hashCode.Add((int) PreferenceUnavailable);
             return hashCode.ToHashCode();

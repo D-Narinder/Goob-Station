@@ -58,4 +58,15 @@ public sealed partial class PirateCVars
         CVarDef.Create("example_group.name", "test", CVar.SERVERONLY);
 
     #endregion
+
+    #region TTS
+
+    /// <summary>
+    /// Client volume for Pirate TTS.
+    /// 0 disables playback.
+    /// </summary>
+    public static readonly CVarDef<float> TtsVolume =
+        CVarDef.Create("pirate.tts.volume", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    #endregion
 }

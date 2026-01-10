@@ -148,6 +148,7 @@ using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
 using Content.Shared.Traits;
+using Content.Shared._Pirate.TTS; // Pirate - TTS
 using Microsoft.EntityFrameworkCore;
 using Robust.Shared.Enums;
 using Robust.Shared.Network;
@@ -393,6 +394,10 @@ namespace Content.Server.Database
 
             var barkVoice = profile.BarkVoice ?? SharedHumanoidAppearanceSystem.DefaultBarkVoice; // Goob Station - Barks
 
+            ProtoId<PirateTtsVoicePrototype>? ttsVoiceId = null;
+            if (!string.IsNullOrWhiteSpace(profile.TtsVoice))
+                ttsVoiceId = profile.TtsVoice;
+
             return new HumanoidCharacterProfile(
                 profile.CharacterName,
                 profile.FlavorText,
@@ -422,7 +427,10 @@ namespace Content.Server.Database
                 antags.ToHashSet(),
                 traits.ToHashSet(),
                 loadouts,
-                barkVoice // Goob Station - Barks
+                barkVoice, // Goob Station - Barks
+                ttsVoiceId, // Pirate - TTS
+                profile.TtsRate, // Pirate - TTS
+                profile.TtsPitch // Pirate - TTS
             );
         }
 
@@ -479,6 +487,9 @@ namespace Content.Server.Database
             );
 
             profile.BarkVoice = humanoid.BarkVoice; // Goob Station - Barks
+            profile.TtsVoice = humanoid.TtsVoiceId?.ToString() ?? string.Empty; // Pirate - TTS
+            profile.TtsRate = humanoid.TtsRatePct; // Pirate - TTS
+            profile.TtsPitch = humanoid.TtsPitchHz; // Pirate - TTS
 
             profile.Loadouts.Clear();
 

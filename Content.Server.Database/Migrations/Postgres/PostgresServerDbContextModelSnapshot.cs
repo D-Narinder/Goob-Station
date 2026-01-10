@@ -1080,6 +1080,19 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("text")
                         .HasColumnName("species");
 
+                    b.Property<int>("TtsPitch")
+                        .HasColumnType("integer")
+                        .HasColumnName("tts_pitch");
+
+                    b.Property<int>("TtsRate")
+                        .HasColumnType("integer")
+                        .HasColumnName("tts_rate");
+
+                    b.Property<string>("TtsVoice")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("tts_voice");
+
                     b.Property<float>("Width")
                         .HasColumnType("real")
                         .HasColumnName("width");

@@ -65,6 +65,7 @@
 using Content.Client.Administration.Managers;
 using Content.Client.Audio;
 using Content.Goobstation.Common.CCVar;
+using PirateCVars = Content.Pirate.Common.CCVar.PirateCVars; // Pirate - TTS
 using Content.Shared.CCVar;
 using Content.Goobstation.Common.CCVar; // Goob Station - Barks
 using Robust.Client.Audio;
@@ -130,6 +131,13 @@ public sealed partial class AudioTab : Control
             GoobCVars.VoiceChatVolume,
             SliderVolumeVoiceChat,
             -8, 10);
+
+        // Pirate - TTS start
+        Control.AddOptionPercentSlider(
+            PirateCVars.TtsVolume,
+            SliderVolumeTts,
+            scale: 1f);
+        // Pirate - TTS end
 
         // Goobstation - Highlight Chat Ping/Audio!
         Control.AddOptionPercentSlider(
