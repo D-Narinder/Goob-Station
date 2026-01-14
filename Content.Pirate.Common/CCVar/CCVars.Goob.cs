@@ -68,5 +68,23 @@ public sealed partial class PirateCVars
     public static readonly CVarDef<float> TtsVolume =
         CVarDef.Create("pirate.tts.volume", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    /// <summary>
+    /// Server executable (or PATH lookup name) for Edge TTS.
+    /// Example values:
+    /// - edge-tts
+    /// - /opt/tts/venv/bin/edge-tts
+    /// </summary>
+    public static readonly CVarDef<string> TtsEdgeTtsCommand =
+        CVarDef.Create("pirate.tts.edge_tts_command", "edge-tts", CVar.SERVERONLY);
+
+    /// <summary>
+    /// Server executable (or PATH lookup name) for ffmpeg.
+    /// Example values:
+    /// - ffmpeg
+    /// - /usr/bin/ffmpeg
+    /// </summary>
+    public static readonly CVarDef<string> TtsFfmpegCommand =
+        CVarDef.Create("pirate.tts.ffmpeg_command", "ffmpeg", CVar.SERVERONLY);
+
     #endregion
 }

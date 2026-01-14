@@ -11,10 +11,3 @@
   edgeVoice: uk-UA-OstapNeural
   sex: Male
   roundStart: true
-
-- type: pirateTtsVoice
-  id: PirateTtsJenny
-  name: pirate-tts-voice-jenny
-  edgeVoice: en-US-JennyNeural
-  sex: Female
-  roundStart: true

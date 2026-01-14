@@ -144,6 +144,7 @@ using Content.Client.Stylesheets;
 using Content.Client.UserInterface;
 using Content.Client.Viewport;
 using Content.Client.Voting;
+using Content.Client._Pirate.TTS;
 using Content.Shared.Ame.Components;
 using Content.Shared.Gravity;
 using Content.Shared.Localizations;
@@ -198,6 +199,7 @@ namespace Content.Client.Entry
         [Dependency] private readonly TitleWindowManager _titleWindowManager = default!;
         [Dependency] private readonly IEntitySystemManager _entitySystemManager = default!;
         [Dependency] private readonly ClientsidePlaytimeTrackingManager _clientsidePlaytimeManager = default!;
+        [Dependency] private readonly IPirateTtsManager _pirateTtsManager = default!;
 
         public override void Init()
         {
@@ -279,6 +281,7 @@ namespace Content.Client.Entry
         public override void Shutdown()
         {
             base.Shutdown();
+            _pirateTtsManager.Shutdown();
             _titleWindowManager.Shutdown();
         }
 
@@ -304,6 +307,7 @@ namespace Content.Client.Entry
             _userInterfaceManager.SetActiveTheme(_configManager.GetCVar(CVars.InterfaceTheme));
             _documentParsingManager.Initialize();
             _titleWindowManager.Initialize();
+            _pirateTtsManager.Initialize();
 
             _baseClient.RunLevelChanged += (_, args) =>
             {
@@ -359,6 +363,7 @@ namespace Content.Client.Entry
             if (level == ModUpdateLevel.FramePreEngine)
             {
                 _debugMonitorManager.FrameUpdate();
+                _pirateTtsManager.Update();
             }
 
             if (level == ModUpdateLevel.PreEngine)

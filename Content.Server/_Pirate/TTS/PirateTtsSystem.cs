@@ -12,9 +12,11 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Pirate.Common.CCVar;
 using Content.Server.Chat.Systems;
 using Content.Shared._Pirate.TTS;
 using Robust.Server.Player;
+using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -31,6 +33,7 @@ public sealed class PirateTtsSystem : EntitySystem
     [Dependency] private readonly INetManager _netManager = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IPlayerManager _playerManager = default!;
+    [Dependency] private readonly IConfigurationManager _cfg = default!;
 
     private ISawmill _sawmill = default!;
 
@@ -142,10 +145,13 @@ public sealed class PirateTtsSystem : EntitySystem
         var pitch = Math.Clamp(comp.PitchHz, -50, 50);
         var whisper = args.IsWhisper;
 
+        var edgeTtsCommand = ResolveTool(_cfg.GetCVar(PirateCVars.TtsEdgeTtsCommand));
+        var ffmpegCommand = ResolveTool(_cfg.GetCVar(PirateCVars.TtsFfmpegCommand));
+
         // Synthesis runs on a background thread. Do not touch EntityManager/IoC there.
         _ = Task.Run(async () =>
         {
-            var pcm = await GetOrSynthesizeCachedAsync(edgeVoice, rate, pitch, text).ConfigureAwait(false);
+            var pcm = await GetOrSynthesizeCachedAsync(edgeTtsCommand, ffmpegCommand, edgeVoice, rate, pitch, text).ConfigureAwait(false);
             if (pcm == null)
                 return;
 
@@ -171,6 +177,9 @@ public sealed class PirateTtsSystem : EntitySystem
         var pitch = Math.Clamp(ev.PitchHz, -50, 50);
         var edgeVoice = voiceProto.EdgeVoice;
 
+        var edgeTtsCommand = ResolveTool(_cfg.GetCVar(PirateCVars.TtsEdgeTtsCommand));
+        var ffmpegCommand = ResolveTool(_cfg.GetCVar(PirateCVars.TtsFfmpegCommand));
+
         // Keep the preview phrase fixed server-side to avoid arbitrary user text synthesis.
         var text = "TTS preview.";
 
@@ -178,7 +187,7 @@ public sealed class PirateTtsSystem : EntitySystem
 
         _ = Task.Run(async () =>
         {
-            var pcm = await GetOrSynthesizeCachedAsync(edgeVoice, rate, pitch, text).ConfigureAwait(false);
+            var pcm = await GetOrSynthesizeCachedAsync(edgeTtsCommand, ffmpegCommand, edgeVoice, rate, pitch, text).ConfigureAwait(false);
             if (pcm == null)
                 return;
 
@@ -207,7 +216,7 @@ public sealed class PirateTtsSystem : EntitySystem
             return false;
 
         var frame = new byte[take];
-        Buffer.BlockCopy(stream.PcmData, stream.Offset, frame, 0, take);
+        Array.Copy(stream.PcmData, stream.Offset, frame, 0, take);
         stream.Offset += take;
 
         var msg = new MsgPirateTtsAudio
@@ -261,7 +270,31 @@ public sealed class PirateTtsSystem : EntitySystem
         return text.Trim();
     }
 
-    private async Task<byte[]?> GetOrSynthesizeCachedAsync(string edgeVoice, int ratePct, int pitchHz, string text)
+    private static string ResolveTool(string configured)
+    {
+        if (string.IsNullOrWhiteSpace(configured))
+            return configured;
+
+        // Absolute path: use as-is.
+        if (Path.IsPathRooted(configured))
+            return configured;
+
+        // Relative paths: resolve against the server binary directory.
+        if (configured.Contains('/') || configured.Contains('\\'))
+            return Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, configured));
+
+        // Bare name: prefer colocated tool next to the server binary, otherwise fall back to PATH.
+        var candidate = Path.Combine(AppContext.BaseDirectory, configured);
+        return File.Exists(candidate) ? candidate : configured;
+    }
+
+    private async Task<byte[]?> GetOrSynthesizeCachedAsync(
+        string edgeTtsCommand,
+        string ffmpegCommand,
+        string edgeVoice,
+        int ratePct,
+        int pitchHz,
+        string text)
     {
         var cacheKey = ComputeCacheKey(edgeVoice, ratePct, pitchHz, text);
         lock (_cache)
@@ -270,7 +303,7 @@ public sealed class PirateTtsSystem : EntitySystem
                 return cached;
         }
 
-        var pcm = await SynthesizePcmAsync(edgeVoice, ratePct, pitchHz, text).ConfigureAwait(false);
+        var pcm = await SynthesizePcmAsync(edgeTtsCommand, ffmpegCommand, edgeVoice, ratePct, pitchHz, text).ConfigureAwait(false);
         if (pcm == null)
             return null;
 
@@ -299,10 +332,16 @@ public sealed class PirateTtsSystem : EntitySystem
         return Convert.ToHexString(bytes);
     }
 
-    private async Task<byte[]?> SynthesizePcmAsync(string edgeVoice, int ratePct, int pitchHz, string text)
+    private async Task<byte[]?> SynthesizePcmAsync(
+        string edgeTtsCommand,
+        string ffmpegCommand,
+        string edgeVoice,
+        int ratePct,
+        int pitchHz,
+        string text)
     {
         // Uses external tooling: edge-tts (python) + ffmpeg.
-        // Server hosts are expected to have both available in PATH.
+        // These can be configured via CVars (see PirateCVars.TtsEdgeTtsCommand / TtsFfmpegCommand).
 
         var tmpDir = Path.Combine(Path.GetTempPath(), "goob_pirate_tts");
         Directory.CreateDirectory(tmpDir);
@@ -314,7 +353,7 @@ public sealed class PirateTtsSystem : EntitySystem
         try
         {
             var (edgeExit, edgeErr) = await RunProcessAsync(
-                fileName: "edge-tts",
+                fileName: edgeTtsCommand,
                 args: BuildEdgeTtsArgs(edgeVoice, ratePct, pitchHz, text, mp3Path),
                 timeout: TimeSpan.FromSeconds(10))
                 .ConfigureAwait(false);
@@ -326,7 +365,7 @@ public sealed class PirateTtsSystem : EntitySystem
             }
 
             var (ffmpegExit, ffmpegErr) = await RunProcessAsync(
-                fileName: "ffmpeg",
+                fileName: ffmpegCommand,
                 args: BuildFfmpegArgs(mp3Path, pcmPath),
                 timeout: TimeSpan.FromSeconds(10))
                 .ConfigureAwait(false);

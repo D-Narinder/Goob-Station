@@ -69,7 +69,7 @@ public sealed class PirateTtsStreamManager : IDisposable
             return;
 
         var copy = new byte[length];
-        Buffer.BlockCopy(pcmData, 0, copy, 0, length);
+        Array.Copy(pcmData, 0, copy, 0, length);
 
         lock (_lock)
         {
@@ -141,7 +141,7 @@ public sealed class PirateTtsStreamManager : IDisposable
             var offset = 0;
             foreach (var b in bytes)
             {
-                Buffer.BlockCopy(b, 0, data, offset, b.Length);
+                Array.Copy(b, 0, data, offset, b.Length);
                 offset += b.Length;
             }
         }
